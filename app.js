@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v1 · 10/12/2026';
+const VERSAO = 'v2 · 10/12/2026 · timbre qin';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */
@@ -60,7 +60,7 @@ function vertices(p, est = p.est) {
 }
 
 /* ---------- Ajustes (bancada) ---------- */
-const PADRAO = { toque: 'sim', doisDedos: 'sim', ima: '2', tamanho: 'M', erguer: 'sim', linhas: 'nao', som: 'sim' };
+const PADRAO = { toque: 'sim', doisDedos: 'sim', ima: '2', tamanho: 'M', erguer: 'sim', linhas: 'nao', som: 'sim', timbre: 'qin' };
 let ajustes = { ...PADRAO };
 try { Object.assign(ajustes, JSON.parse(localStorage.getItem('tangram-ajustes') || '{}')); } catch (e) {}
 function salvarAjustes() { try { localStorage.setItem('tangram-ajustes', JSON.stringify(ajustes)); } catch (e) {} }
@@ -290,6 +290,71 @@ function somMadeira(intens = 1) {
   const g2 = audio.createGain(); g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.12 * intens, t + 0.004); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
   o.connect(g2).connect(audio.destination); o.start(t); o.stop(t + 0.1);
 }
+/* ---- Timbre "qin": muyu (peixe de madeira) no encaixe, harmônico de guqin na figura completa ---- */
+function somMuyu(intens = 1) {
+  if (ajustes.som !== 'sim') return;
+  garantirAudio();
+  if (!audio) return;
+  if (audio.state === 'suspended') audio.resume();
+  const t = audio.currentTime, saida = audio.createGain();
+  saida.gain.value = 0.9 * intens; saida.connect(audio.destination);
+  // corpo oco: dois modos ressonantes do bloco escavado, com leve queda de altura
+  [[640, 0.16, 0.11], [1720, 0.05, 0.05]].forEach(([f, g, dur]) => {
+    const o = audio.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.04, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.025);
+    const e = audio.createGain();
+    e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.003); e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(e).connect(saida); o.start(t); o.stop(t + dur + 0.02);
+  });
+  // batida da baqueta: ruído curtíssimo e ressonante
+  const n = Math.floor(audio.sampleRate * 0.02);
+  const buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
+  const r = audio.createBufferSource(); r.buffer = buf;
+  const fl = audio.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 900; fl.Q.value = 8;
+  const gr = audio.createGain(); gr.gain.value = 0.35;
+  r.connect(fl).connect(gr).connect(saida); r.start(t);
+}
+const cacheCorda = {};
+function cordaQin(f) {
+  // corda dedilhada (Karplus-Strong) com ataque suave, ao modo de um harmônico (fanyin)
+  const sr = audio.sampleRate, chave = f + '@' + sr;
+  if (cacheCorda[chave]) return cacheCorda[chave];
+  const dur = 4.2, n = Math.floor(sr * dur), N = Math.round(sr / f);
+  const buf = audio.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  const linha = new Float32Array(N);
+  let ant = 0;
+  for (let i = 0; i < N; i++) { const x = Math.random() * 2 - 1; ant = ant * 0.6 + x * 0.4; linha[i] = ant; } // ataque arredondado
+  let k = 0, prev = 0;
+  for (let i = 0; i < n; i++) {
+    const atual = linha[k];
+    const novo = 0.4996 * (atual + prev); // amortecimento lento: o som se apaga devagar
+    prev = atual; linha[k] = novo; d[i] = atual; k = (k + 1) % N;
+  }
+  // tira o "corpo" grave para ficar com o brilho limpo do harmônico
+  let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(d[i]));
+  for (let i = 0; i < n; i++) d[i] /= (m || 1);
+  return (cacheCorda[chave] = buf);
+}
+function somQin() {
+  if (ajustes.som !== 'sim') return;
+  garantirAudio();
+  if (!audio) return;
+  if (audio.state === 'suspended') audio.resume();
+  const t = audio.currentTime;
+  // duas notas da escala pentatônica (ré e lá), a segunda um pouco depois, sem formar melodia
+  [[587.33, 0, 0.11], [880, 0.32, 0.07]].forEach(([f, dt, g]) => {
+    const s = audio.createBufferSource(); s.buffer = cordaQin(f);
+    const pa = audio.createBiquadFilter(); pa.type = 'highpass'; pa.frequency.value = f * 0.8;
+    const pb = audio.createBiquadFilter(); pb.type = 'lowpass'; pb.frequency.value = f * 4;
+    const e = audio.createGain();
+    e.gain.setValueAtTime(0.0001, t + dt); e.gain.exponentialRampToValueAtTime(g, t + dt + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t + dt + 4);
+    s.connect(pa).connect(pb).connect(e).connect(audio.destination); s.start(t + dt); s.stop(t + dt + 4.1);
+  });
+}
+function somEncaixe(intens = 1) { (ajustes.timbre === 'qin' ? somMuyu : somMadeira)(intens); }
+function somFigura() { (ajustes.timbre === 'qin' ? somQin : somCompleto)(); }
+
 function somCompleto() {
   if (ajustes.som !== 'sim') return;
   garantirAudio();
@@ -359,7 +424,7 @@ function assentar(p, { girou = false } = {}) {
   let encaixou = false;
   if (d) { p.est.x += d[0]; p.est.y += d[1]; encaixou = true; }
   animar(p, encaixou ? 150 : (girou ? 200 : 120));
-  if (encaixou) { somMadeira(); vibrar(); }
+  if (encaixou) { somEncaixe(); vibrar(); }
   verificar();
 }
 
@@ -396,7 +461,7 @@ function verificar() {
     if (n !== 1) falhas++;
   }
   const ok = total > 0 && falhas / total < 0.012;
-  if (ok && !completa) { completa = true; mesa.classList.add('completa'); selecionar(null); setTimeout(somCompleto, 120); }
+  if (ok && !completa) { completa = true; mesa.classList.add('completa'); selecionar(null); setTimeout(somFigura, 120); }
   if (!ok && completa) { completa = false; mesa.classList.remove('completa'); }
   return ok;
 }
@@ -599,7 +664,8 @@ document.querySelectorAll('.seg').forEach(seg => {
     salvarAjustes(); marcarBancada();
     if (k === 'tamanho') reorganizar();
     if (k === 'linhas') desenharSilhueta();
-    if (k === 'som' && b.dataset.v === 'sim') { garantirAudio(); somMadeira(0.8); }
+    if (k === 'som' && b.dataset.v === 'sim') { garantirAudio(); somEncaixe(0.8); }
+    if (k === 'timbre') { garantirAudio(); somEncaixe(0.9); setTimeout(somFigura, 350); }
   });
 });
 

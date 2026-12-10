@@ -14,7 +14,7 @@ O site é estático e não tem etapa de compilação. O Cloudflare Pages publica
 
 ## Recursos
 - Todo o código, os desenhos e os ícones são originais.
-- Os sons são sintetizados por código (Web Audio): não há arquivos de som de terceiros.
+- Os sons são sintetizados por código (Web Audio): não há arquivos de som de terceiros. Há dois timbres: "madeira" e "qin" (encaixe inspirado no muyu, o peixe de madeira; figura completa inspirada no harmônico do guqin).
 - A fonte é a do sistema: nenhuma fonte externa.
 - O tangram tradicional (as sete peças e o quadrado) é de domínio público.
 
