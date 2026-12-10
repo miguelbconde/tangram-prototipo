@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tangram · protótipo</title>
+<meta name="theme-color" content="#F5F2EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg id="mesa" xmlns="http://www.w3.org/2000/svg" aria-label="Mesa do tangram">
+  <defs>
+    <filter id="sombra" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0.12" stdDeviation="0.12" flood-color="#000" flood-opacity="0.22"/>
+    </filter>
+    <!-- Texturas discretas (uma por peça), para distinguir sem depender da cor -->
+    <pattern id="t0" patternUnits="userSpaceOnUse" width="0.32" height="0.32" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="0.32" class="textura" stroke-width="0.05"/>
+    </pattern>
+    <pattern id="t1" patternUnits="userSpaceOnUse" width="0.34" height="0.34">
+      <circle cx="0.17" cy="0.17" r="0.045" class="textura-ponto"/>
+    </pattern>
+    <pattern id="t2" patternUnits="userSpaceOnUse" width="0.3" height="0.3">
+      <line x1="0" y1="0.15" x2="0.3" y2="0.15" class="textura" stroke-width="0.045"/>
+    </pattern>
+    <pattern id="t3" patternUnits="userSpaceOnUse" width="0.36" height="0.36" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="0.36" class="textura" stroke-width="0.04"/>
+      <line x1="0" y1="0" x2="0.36" y2="0" class="textura" stroke-width="0.04"/>
+    </pattern>
+    <pattern id="t4" patternUnits="userSpaceOnUse" width="0.5" height="0.5">
+      <rect x="0.18" y="0.18" width="0.14" height="0.14" class="textura-ponto"/>
+    </pattern>
+    <pattern id="t5" patternUnits="userSpaceOnUse" width="0.3" height="0.3" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="0.3" class="textura" stroke-width="0.05"/>
+    </pattern>
+    <pattern id="t6" patternUnits="userSpaceOnUse" width="0.3" height="0.3">
+      <line x1="0.15" y1="0" x2="0.15" y2="0.3" class="textura" stroke-width="0.045"/>
+    </pattern>
+  </defs>
+  <g id="camada-silhueta"></g>
+  <g id="camada-pecas"></g>
+  <g id="camada-controles"></g>
+</svg>
+
+<div id="barra" role="toolbar" aria-label="Ferramentas">
+  <button id="bt-desfazer" class="bt" aria-label="Desfazer" title="Desfazer" disabled>
+    <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+  </button>
+  <button id="bt-recomecar" class="bt" aria-label="Recomeçar" title="Recomeçar">
+    <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+  </button>
+  <span class="espaco"></span>
+  <button id="bt-tema" class="bt" aria-label="Tema claro ou escuro" title="Tema">
+    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18z" class="cheio"/><circle cx="12" cy="12" r="9"/></svg>
+  </button>
+  <button id="bt-bancada" class="bt" aria-label="Bancada de testes" title="Bancada de testes">
+    <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+  </button>
+</div>
+
+<div id="bancada" hidden>
+  <div class="bancada-cabeca">
+    <h2>Bancada de testes</h2>
+    <button id="bt-fechar" class="bt" aria-label="Fechar">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="linha">
+    <span>Girar com um toque</span>
+    <div class="seg" data-chave="toque"><button data-v="sim">sim</button><button data-v="nao">não</button></div>
+  </div>
+  <div class="linha">
+    <span>Girar com dois dedos</span>
+    <div class="seg" data-chave="doisDedos"><button data-v="sim">sim</button><button data-v="nao">não</button></div>
+  </div>
+  <div class="linha">
+    <span>Força do ímã</span>
+    <div class="seg" data-chave="ima"><button data-v="0">sem</button><button data-v="1">fraco</button><button data-v="2">médio</button><button data-v="3">forte</button></div>
+  </div>
+  <div class="linha">
+    <span>Tamanho das peças</span>
+    <div class="seg" data-chave="tamanho"><button data-v="P">P</button><button data-v="M">M</button><button data-v="G">G</button></div>
+  </div>
+  <div class="linha">
+    <span>Peça acima do dedo</span>
+    <div class="seg" data-chave="erguer"><button data-v="sim">sim</button><button data-v="nao">não</button></div>
+  </div>
+  <div class="linha">
+    <span>Linhas da solução</span>
+    <div class="seg" data-chave="linhas"><button data-v="sim">sim</button><button data-v="nao">não</button></div>
+  </div>
+  <div class="linha">
+    <span>Som</span>
+    <div class="seg" data-chave="som"><button data-v="sim">sim</button><button data-v="nao">não</button></div>
+  </div>
+  <p class="nota">No computador: roda do mouse ou tecla R giram; F vira o paralelogramo; Ctrl+Z desfaz.</p>
+  <p class="nota" id="versao"></p>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

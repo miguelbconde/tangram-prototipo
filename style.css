@@ -1,0 +1,125 @@
+:root {
+  --fundo: #F5F2EC;
+  --silhueta: #E1DBD0;
+  --guia: #C9C0B1;
+  --tinta: #3A3833;
+  --tinta-suave: #8A8377;
+  --selecao: #2B2925;
+  --textura: rgba(255, 255, 255, 0.26);
+  --cheio: #3A3833;
+  --painel: rgba(250, 248, 244, 0.97);
+  --linha-painel: #E3DDD2;
+  --p0: #5B7C99;
+  --p1: #C59D45;
+  --p2: #B2644A;
+  --p3: #7D9872;
+  --p4: #8A6F9A;
+  --p5: #4D8986;
+  --p6: #6F6A60;
+}
+[data-theme="escuro"] {
+  --fundo: #1B1C1E;
+  --silhueta: #2C2E31;
+  --guia: #45484C;
+  --tinta: #E6E0D5;
+  --tinta-suave: #8F8A82;
+  --selecao: #F3EEE5;
+  --textura: rgba(0, 0, 0, 0.22);
+  --cheio: #E6E0D5;
+  --painel: rgba(36, 37, 40, 0.97);
+  --linha-painel: #3A3C40;
+  --p0: #7896B0;
+  --p1: #D2AE5E;
+  --p2: #C47A61;
+  --p3: #93AD88;
+  --p4: #A188B0;
+  --p5: #68A29E;
+  --p6: #8E897F;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--fundo); color: var(--tinta);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  transition: background-color .4s ease;
+}
+
+#mesa {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh;
+  touch-action: none; display: block;
+}
+
+/* Silhueta e linhas-guia */
+.silhueta { fill: var(--silhueta); transition: fill .4s ease; }
+.guia { fill: none; stroke: var(--guia); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+
+/* Peças */
+.peca .corpo {
+  stroke: var(--fundo); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round;
+  transition: fill .6s ease, stroke .6s ease;
+}
+.peca .textura-camada { pointer-events: none; transition: opacity .6s ease; }
+.peca .contorno { fill: none; stroke: transparent; stroke-width: 2.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }
+.peca.selecionada .contorno { stroke: var(--selecao); }
+.peca.erguida .contorno { stroke: transparent; }
+.textura { stroke: var(--textura); }
+.textura-ponto { fill: var(--textura); }
+
+/* Figura completa: as linhas internas somem */
+#mesa.completa .peca .corpo { fill: var(--cheio) !important; stroke: var(--cheio); }
+#mesa.completa .peca .textura-camada { opacity: 0; }
+#mesa.completa .peca .contorno { stroke: transparent; }
+#mesa.completa .guia { opacity: 0; }
+
+/* Botão de virar o paralelogramo */
+.bt-virar { cursor: pointer; transition: opacity .18s ease; }
+.bt-virar circle { fill: var(--fundo); stroke: var(--tinta-suave); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.bt-virar path { fill: none; stroke: var(--tinta); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.bt-virar .eixo { stroke-dasharray: 2 2.5; stroke: var(--tinta-suave); }
+.bt-virar.oculto { opacity: 0; pointer-events: none; }
+
+/* Barra de ferramentas */
+#barra {
+  position: fixed; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; gap: 4px;
+  padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px) 6px calc(env(safe-area-inset-left) + 8px);
+  pointer-events: none;
+}
+#barra .espaco { flex: 1; }
+.bt {
+  pointer-events: auto;
+  width: 44px; height: 44px; border: 0; border-radius: 22px; padding: 10px;
+  background: transparent; color: var(--tinta); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color .2s ease, opacity .2s ease;
+}
+.bt:active { background: var(--silhueta); }
+.bt:disabled { opacity: .28; cursor: default; }
+.bt svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bt svg .cheio { fill: currentColor; stroke: none; }
+
+/* Bancada de testes */
+#bancada {
+  position: fixed; right: calc(env(safe-area-inset-right) + 10px); top: calc(env(safe-area-inset-top) + 56px);
+  width: min(340px, calc(100vw - 20px)); max-height: calc(100dvh - 70px); overflow: auto;
+  background: var(--painel); border: 1px solid var(--linha-painel); border-radius: 14px;
+  padding: 6px 14px 12px; box-shadow: 0 8px 30px rgba(0,0,0,.12);
+  font-size: 14px; z-index: 5;
+}
+#bancada[hidden] { display: none; }
+.bancada-cabeca { display: flex; align-items: center; justify-content: space-between; }
+.bancada-cabeca h2 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: .01em; }
+.linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--linha-painel); }
+.seg { display: inline-flex; border: 1px solid var(--linha-painel); border-radius: 9px; overflow: hidden; flex-shrink: 0; }
+.seg button {
+  border: 0; background: transparent; color: var(--tinta); font: inherit; font-size: 13px;
+  min-width: 40px; height: 34px; padding: 0 9px; cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--linha-painel); }
+.seg button.ativo { background: var(--tinta); color: var(--fundo); }
+.nota { color: var(--tinta-suave); font-size: 12.5px; margin: 8px 0 0; line-height: 1.4; }
