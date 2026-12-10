@@ -1,12 +1,13 @@
 // Ao mudar qualquer arquivo, aumente a versão para que os aparelhos recebam a nova.
-const VERSAO = 'tangram-prototipo-v3';
+// Estratégia: rede primeiro (sempre a versão mais nova quando há internet), cache como reserva offline.
+const VERSAO = 'tangram-prototipo-v4';
 const ARQUIVOS = [
-  './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
+  './', 'index.html', 'style.css?v=4', 'app.js?v=4', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -18,14 +19,11 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    caches.match(e.request).then(r => r || fetch(e.request).then(resp => {
-      const copia = resp.clone();
-      if (resp.ok && new URL(e.request.url).origin === location.origin) {
-        caches.open(VERSAO).then(c => c.put(e.request, copia));
-      }
+    fetch(e.request, { cache: 'no-cache' }).then(resp => {
+      if (resp.ok) { const copia = resp.clone(); caches.open(VERSAO).then(c => c.put(e.request, copia)); }
       return resp;
-    }))
+    }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
   );
 });

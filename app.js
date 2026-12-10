@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v3 · 10/12/2026 · atalhos de teste';
+const VERSAO = 'v4 · 10/12/2026';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */
@@ -711,7 +711,17 @@ espalhar(pecas);
 pecas.forEach(fixarVisual);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    // procura versão nova sempre que o app volta a ficar visível
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  // quando uma versão nova assume, recarrega uma vez
+  let recarregou = false;
+  const tinhaControle = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!tinhaControle || recarregou) return;
+    recarregou = true; location.reload();
+  });
 }
 
 // ganchos para testes automáticos
