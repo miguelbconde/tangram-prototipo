@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -57,6 +57,9 @@
     <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
   </button>
   <span class="espaco"></span>
+  <button id="bt-figuras" class="bt" aria-label="Figuras" title="Figuras">
+    <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><path d="M13.5 20 20 13.5V20z"/></svg>
+  </button>
   <button id="bt-tema" class="bt" aria-label="Tema claro ou escuro" title="Tema">
     <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18z" class="cheio"/><circle cx="12" cy="12" r="9"/></svg>
   </button>
@@ -106,12 +109,22 @@
   </div>
   <div class="linha acoes">
     <button id="bt-solucao" class="acao">Montar a solução</button>
-    <button id="bt-ouvir" class="acao">Ouvir os sons</button>
+    <button id="bt-ouvir" class="acao">Ouvir o encaixe</button>
   </div>
   <p class="nota">No computador: roda do mouse ou tecla R giram; F vira o paralelogramo; Ctrl+Z desfaz.</p>
   <p class="nota" id="versao"></p>
 </div>
 
-<script src="app.js?v=4"></script>
+<button id="bt-proxima" class="bt-proxima" aria-label="Seguir" hidden>
+  <svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg>
+</button>
+
+<div id="seletor" hidden><div class="seletor-caixa"><div class="grade"></div></div></div>
+
+<div id="intervalo" hidden></div>
+
+<script src="figuras.js?v=5"></script>
+<script src="pintura.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

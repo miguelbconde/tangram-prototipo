@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v4 · 10/12/2026';
+const VERSAO = 'v5 · 10/12/2026 · figuras e pinturas';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */
@@ -16,7 +16,14 @@ const DEF = [
   { id: 'pB', v: [[2,2],[3,3],[1,3]] },          // triângulo pequeno
   { id: 'par', v: [[1,3],[3,3],[2,4],[0,4]], espelhavel: true } // paralelogramo
 ];
-const SILHUETA = [[0,0],[4,0],[4,4],[0,4]];
+/* Figuras: geradas por ferramentas/figuras.py, cada uma com solução verificada (figuras.js) */
+let indiceFig = 0;
+try { indiceFig = Math.min(FIGURAS.length - 1, Math.max(0, +(localStorage.getItem('tangram-figura') || 0))); } catch (e) {}
+let resolvidas = new Set();
+try { resolvidas = new Set(JSON.parse(localStorage.getItem('tangram-resolvidas') || '[]')); } catch (e) {}
+const fig = () => FIGURAS[indiceFig];
+function silMundo() { const f = fig(); return f.contorno.map(l => l.map(([x, y]) => [x + sil.x, y + sil.y])); }
+function dentroSil(pt) { let n = 0; for (const l of silMundo()) if (dentro(pt, l)) n++; return n % 2 === 1; }
 
 function centroide(v) {
   // centroide de área de polígono simples
@@ -84,15 +91,18 @@ function calcularLayout() {
   const w = window.innerWidth, h = window.innerHeight;
   const f = { P: 0.85, M: 1, G: 1.15 }[ajustes.tamanho] || 1;
   const retrato = h >= w;
-  px = (retrato ? Math.min(w / 8.2, h / 13) : Math.min(w / 13, h / 8.2)) * f;
+  const L = fig().larg, A = fig().alt, hu = h - ALTURA_BARRA;
+  // a escala acomoda a silhueta da figura e a bandeja das peças
+  px = (retrato ? Math.min(w / Math.max(8.2, L + 1), hu / (A + 9.2)) : Math.min(w / (L + 8.4), hu / Math.max(8.2, A + 1.4))) * f;
   W = w / px; H = h / px;
   const topo = ALTURA_BARRA / px;
   if (retrato) {
-    sil = { x: W / 2 - 2, y: topo + 0.45 };
-    bandeja = { x0: 0.25, y0: sil.y + 4 + 0.6, x1: W - 0.25, y1: H - 0.25 };
+    sil = { x: (W - L) / 2, y: topo + 0.45 };
+    bandeja = { x0: 0.25, y0: sil.y + A + 0.6, x1: W - 0.25, y1: H - 0.25 };
   } else {
-    sil = { x: Math.max(0.6, W * 0.3 - 2), y: Math.max(topo + 0.3, H / 2 - 2) };
-    bandeja = { x0: sil.x + 4 + 0.7, y0: topo + 0.1, x1: W - 0.25, y1: H - 0.25 };
+    const larguraEsq = W - 7.0;
+    sil = { x: Math.max(0.5, (larguraEsq - L) / 2), y: topo + Math.max(0.3, (H - topo - A) / 2) };
+    bandeja = { x0: Math.max(sil.x + L + 0.6, W - 6.8), y0: topo + 0.1, x1: W - 0.25, y1: H - 0.25 };
   }
   mesa.setAttribute('viewBox', `0 0 ${W} ${H}`);
 }
@@ -109,9 +119,9 @@ const pts = v => v.map(p => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join(' ');
 function desenharSilhueta() {
   camSil.innerHTML = '';
   const g = el('g', { transform: `translate(${sil.x} ${sil.y})` }, camSil);
-  el('polygon', { points: pts(SILHUETA), class: 'silhueta' }, g);
+  for (const l of fig().contorno) el('polygon', { points: pts(l), class: 'silhueta' }, g);
   if (ajustes.linhas === 'sim') {
-    for (const d of DEF) el('polygon', { points: pts(d.v), class: 'guia' }, g);
+    for (const p of pecas) el('polygon', { points: pts(vertices(p, fig().solucao[p.id])), class: 'guia' }, g);
   }
 }
 
@@ -216,11 +226,10 @@ function espalhar(lista, fixas = []) {
 const IMA_PX = [0, 10, 18, 28];
 function alvos(excluir) {
   const pontos = [], segs = [];
-  const sv = SILHUETA.map(([x, y]) => [x + sil.x, y + sil.y]);
   const add = v => {
     for (let i = 0; i < v.length; i++) { pontos.push(v[i]); segs.push([v[i], v[(i + 1) % v.length]]); }
   };
-  add(sv);
+  for (const l of silMundo()) add(l);
   for (const q of pecas) if (q !== excluir) add(vertices(q));
   return { pontos, segs };
 }
@@ -315,58 +324,8 @@ function somMuyu(intens = 1) {
   const gr = audio.createGain(); gr.gain.value = 0.35;
   r.connect(fl).connect(gr).connect(saida); r.start(t);
 }
-const cacheCorda = {};
-function cordaQin(f) {
-  // corda dedilhada (Karplus-Strong) com ataque suave, ao modo de um harmônico (fanyin)
-  const sr = audio.sampleRate, chave = f + '@' + sr;
-  if (cacheCorda[chave]) return cacheCorda[chave];
-  const dur = 4.2, n = Math.floor(sr * dur), N = Math.round(sr / f);
-  const buf = audio.createBuffer(1, n, sr), d = buf.getChannelData(0);
-  const linha = new Float32Array(N);
-  let ant = 0;
-  for (let i = 0; i < N; i++) { const x = Math.random() * 2 - 1; ant = ant * 0.6 + x * 0.4; linha[i] = ant; } // ataque arredondado
-  let k = 0, prev = 0;
-  for (let i = 0; i < n; i++) {
-    const atual = linha[k];
-    const novo = 0.4996 * (atual + prev); // amortecimento lento: o som se apaga devagar
-    prev = atual; linha[k] = novo; d[i] = atual; k = (k + 1) % N;
-  }
-  // tira o "corpo" grave para ficar com o brilho limpo do harmônico
-  let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(d[i]));
-  for (let i = 0; i < n; i++) d[i] /= (m || 1);
-  return (cacheCorda[chave] = buf);
-}
-function somQin() {
-  if (ajustes.som !== 'sim') return;
-  garantirAudio();
-  if (!audio) return;
-  if (audio.state === 'suspended') audio.resume();
-  const t = audio.currentTime;
-  // duas notas da escala pentatônica (ré e lá), a segunda um pouco depois, sem formar melodia
-  [[587.33, 0, 0.11], [880, 0.32, 0.07]].forEach(([f, dt, g]) => {
-    const s = audio.createBufferSource(); s.buffer = cordaQin(f);
-    const pa = audio.createBiquadFilter(); pa.type = 'highpass'; pa.frequency.value = f * 0.8;
-    const pb = audio.createBiquadFilter(); pb.type = 'lowpass'; pb.frequency.value = f * 4;
-    const e = audio.createGain();
-    e.gain.setValueAtTime(0.0001, t + dt); e.gain.exponentialRampToValueAtTime(g, t + dt + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t + dt + 4);
-    s.connect(pa).connect(pb).connect(e).connect(audio.destination); s.start(t + dt); s.stop(t + dt + 4.1);
-  });
-}
 function somEncaixe(intens = 1) { (ajustes.timbre === 'qin' ? somMuyu : somMadeira)(intens); }
-function somFigura() { (ajustes.timbre === 'qin' ? somQin : somCompleto)(); }
 
-function somCompleto() {
-  if (ajustes.som !== 'sim') return;
-  garantirAudio();
-  if (!audio) return;
-  const t = audio.currentTime;
-  [[392, 0], [587.3, 0.14]].forEach(([f, dt]) => {
-    const o = audio.createOscillator(); o.type = 'sine'; o.frequency.value = f;
-    const g = audio.createGain();
-    g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.05, t + dt + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 1.4);
-    o.connect(g).connect(audio.destination); o.start(t + dt); o.stop(t + dt + 1.5);
-  });
-}
 function vibrar() { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} }
 
 /* ---------- Histórico (desfazer) ---------- */
@@ -448,21 +407,25 @@ function virar(p) {
 let completa = false;
 function verificar() {
   const polis = pecas.map(p => vertices(p));
-  const N = 44, sv = SILHUETA.map(([x, y]) => [x + sil.x, y + sil.y]);
-  const c = caixa(sv);
+  const N = 48, c = caixa(silMundo().flat());
   let falhas = 0, total = 0;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const x = c.x0 + (i + 0.437) / N * (c.x1 - c.x0);
     const y = c.y0 + (j + 0.591) / N * (c.y1 - c.y0);
-    if (!dentro([x, y], sv)) continue;
+    if (!dentroSil([x, y])) continue;
     total++;
     let n = 0;
     for (const q of polis) if (dentro([x, y], q)) n++;
     if (n !== 1) falhas++;
   }
   const ok = total > 0 && falhas / total < 0.012;
-  if (ok && !completa) { completa = true; mesa.classList.add('completa'); selecionar(null); setTimeout(somFigura, 120); }
-  if (!ok && completa) { completa = false; mesa.classList.remove('completa'); }
+  if (ok && !completa) {
+    completa = true; mesa.classList.add('completa'); selecionar(null);
+    resolvidas.add(fig().id);
+    try { localStorage.setItem('tangram-resolvidas', JSON.stringify([...resolvidas])); } catch (e) {}
+    btProxima.hidden = false;
+  }
+  if (!ok && completa) { completa = false; mesa.classList.remove('completa'); btProxima.hidden = true; }
   return ok;
 }
 function dentro([x, y], v) {
@@ -516,7 +479,7 @@ mesa.addEventListener('pointerdown', e => {
   }
   const p = pecaEm(pt);
   if (!p) { selecionar(null); return; }
-  if (completa) { completa = false; mesa.classList.remove('completa'); }
+  if (completa) { completa = false; mesa.classList.remove('completa'); btProxima.hidden = true; }
   mesa.setPointerCapture(e.pointerId);
   if (p.virando) fixarVisual(p);
   p.anim = null; Object.assign(p.est, p.vis); // pega a peça onde ela está
@@ -665,7 +628,7 @@ document.querySelectorAll('.seg').forEach(seg => {
     if (k === 'tamanho') reorganizar();
     if (k === 'linhas') desenharSilhueta();
     if (k === 'som' && b.dataset.v === 'sim') { garantirAudio(); somEncaixe(0.8); }
-    if (k === 'timbre') { garantirAudio(); somEncaixe(0.9); setTimeout(somFigura, 350); }
+    if (k === 'timbre') { garantirAudio(); somEncaixe(0.9); }
   });
 });
 
@@ -673,13 +636,59 @@ document.querySelectorAll('.seg').forEach(seg => {
 document.getElementById('bt-solucao').addEventListener('click', () => {
   garantirAudio();
   guardar(); selecionar(null);
-  for (const p of pecas) { p.est = { x: sil.x + p.solucao[0], y: sil.y + p.solucao[1], rot: 0, esp: 1 }; animar(p, 700); }
+  for (const p of pecas) { const s = fig().solucao[p.id]; p.est = { x: sil.x + s.x, y: sil.y + s.y, rot: s.rot, esp: s.esp }; animar(p, 700); }
   bancada.hidden = true;
   setTimeout(verificar, 720);
 });
-document.getElementById('bt-ouvir').addEventListener('click', () => {
-  garantirAudio(); somEncaixe(); setTimeout(somFigura, 450);
+document.getElementById('bt-ouvir').addEventListener('click', () => { garantirAudio(); somEncaixe(); });
+
+/* ---------- Figuras: trocar, próxima, intervalo com pintura, seletor ---------- */
+const btProxima = document.getElementById('bt-proxima');
+const intervalo = document.getElementById('intervalo');
+function irParaFigura(i) {
+  indiceFig = (i + FIGURAS.length) % FIGURAS.length;
+  try { localStorage.setItem('tangram-figura', indiceFig); } catch (e) {}
+  completa = false; mesa.classList.remove('completa'); btProxima.hidden = true;
+  selecionar(null);
+  historico.length = 0; btDesfazer.disabled = true;
+  calcularLayout(); desenharSilhueta();
+  espalhar(pecas);
+  pecas.forEach(p => { p.vis = { ...p.est, y: p.est.y + 0.6 }; animar(p, 420); });
+  atualizarBotaoVirar();
+}
+let intervaloDesde = 0;
+btProxima.addEventListener('click', () => {
+  const f = fig();
+  intervalo.innerHTML = pintarPaisagem(f, window.innerWidth, window.innerHeight, indiceFig + 1);
+  intervalo.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => intervalo.classList.add('visivel')));
+  intervaloDesde = performance.now();
+  btProxima.hidden = true;
 });
+intervalo.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (performance.now() - intervaloDesde < 700) return;
+  irParaFigura(indiceFig + 1);
+  intervalo.classList.remove('visivel');
+  setTimeout(() => { intervalo.hidden = true; intervalo.innerHTML = ''; }, 900);
+});
+
+const seletor = document.getElementById('seletor');
+function montarSeletor() {
+  const grade = seletor.querySelector('.grade');
+  grade.innerHTML = '';
+  FIGURAS.forEach((f, i) => {
+    const b = document.createElement('button');
+    b.className = 'miniatura' + (i === indiceFig ? ' atual' : '') + (resolvidas.has(f.id) ? ' resolvida' : '');
+    b.setAttribute('aria-label', 'Figura ' + (i + 1));
+    const m = 0.4, vb = `${-m} ${-m} ${f.larg + 2 * m} ${f.alt + 2 * m}`;
+    b.innerHTML = `<svg viewBox="${vb}">${f.contorno.map(l => `<polygon points="${pts(l)}"/>`).join('')}</svg>`;
+    b.addEventListener('click', () => { seletor.hidden = true; if (i !== indiceFig) irParaFigura(i); });
+    grade.appendChild(b);
+  });
+}
+document.getElementById('bt-figuras').addEventListener('click', () => { montarSeletor(); seletor.hidden = !seletor.hidden; bancada.hidden = true; });
+seletor.addEventListener('click', e => { if (e.target === seletor) seletor.hidden = true; });
 
 /* ---------- Mudança de tamanho/orientação ---------- */
 function reorganizar() {
@@ -726,6 +735,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 
 // ganchos para testes automáticos
 window.__tangram = { pecas, sil: () => sil, px: () => px, verificar, solucao() {
-  pecas.forEach(p => { p.est = { x: sil.x + p.solucao[0], y: sil.y + p.solucao[1], rot: 0, esp: 1 }; fixarVisual(p); });
+  pecas.forEach(p => { const s = fig().solucao[p.id]; p.est = { x: sil.x + s.x, y: sil.y + s.y, rot: s.rot, esp: s.esp }; fixarVisual(p); });
   return verificar();
 } };
