@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v2 · 10/12/2026 · timbre qin';
+const VERSAO = 'v3 · 10/12/2026 · atalhos de teste';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */
@@ -667,6 +667,18 @@ document.querySelectorAll('.seg').forEach(seg => {
     if (k === 'som' && b.dataset.v === 'sim') { garantirAudio(); somEncaixe(0.8); }
     if (k === 'timbre') { garantirAudio(); somEncaixe(0.9); setTimeout(somFigura, 350); }
   });
+});
+
+/* Atalhos de teste (só no protótipo) */
+document.getElementById('bt-solucao').addEventListener('click', () => {
+  garantirAudio();
+  guardar(); selecionar(null);
+  for (const p of pecas) { p.est = { x: sil.x + p.solucao[0], y: sil.y + p.solucao[1], rot: 0, esp: 1 }; animar(p, 700); }
+  bancada.hidden = true;
+  setTimeout(verificar, 720);
+});
+document.getElementById('bt-ouvir').addEventListener('click', () => {
+  garantirAudio(); somEncaixe(); setTimeout(somFigura, 450);
 });
 
 /* ---------- Mudança de tamanho/orientação ---------- */

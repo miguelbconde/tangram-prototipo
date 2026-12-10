@@ -1,5 +1,5 @@
 // Ao mudar qualquer arquivo, aumente a versão para que os aparelhos recebam a nova.
-const VERSAO = 'tangram-prototipo-v2';
+const VERSAO = 'tangram-prototipo-v3';
 const ARQUIVOS = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'

@@ -123,3 +123,6 @@ html, body {
 .seg button + button { border-left: 1px solid var(--linha-painel); }
 .seg button.ativo { background: var(--tinta); color: var(--fundo); }
 .nota { color: var(--tinta-suave); font-size: 12.5px; margin: 8px 0 0; line-height: 1.4; }
+.linha.acoes { gap: 8px; justify-content: flex-start; }
+.acao { flex: 1; border: 1px solid var(--linha-painel); border-radius: 9px; background: transparent; color: var(--tinta); font: inherit; font-size: 13px; height: 38px; cursor: pointer; }
+.acao:active { background: var(--silhueta); }
