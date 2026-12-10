@@ -12,7 +12,7 @@ Protótipo da coleção **TangramApps**: uma única tela com as sete peças do t
 ## Figuras e pinturas
 - Onze figuras: seis geométricas (quadrado, triângulo, retângulo, paralelogramo, trapézio, hexágono) e cinco figurativas originais (casa, barco, peixe, tigela, montanha). Escolha livre pelo ícone de grade.
 - As silhuetas estão em `ferramentas/desenhos.py`. O programa `ferramentas/figuras.py` encontra por busca exata uma montagem com as sete peças e gera `figuras.js`; só entram figuras com solução encontrada.
-- Ao completar uma figura aparece um botão discreto para seguir. Ele abre um intervalo com uma paisagem a tinta gerada por código (`pintura.js`), com a figura desenhada na cena e gravada num selo vermelho. Um toque leva à próxima figura.
+- Ao completar uma figura, ela se consolida, fica um instante e se desfaz como fumaça, dando lugar a um intervalo com uma paisagem a tinta gerada por código (`pintura.js`), com a figura desenhada na cena e gravada num selo vermelho. Só então um toque leva à próxima figura.
 
 ## Como publicar
 O site é estático e não tem etapa de compilação. O Cloudflare Pages publica automaticamente a partir da ramificação `main` deste repositório, com diretório de saída `/`. Ao mudar qualquer arquivo, aumente a versão em `sw.js` para que os aparelhos recebam a versão nova.

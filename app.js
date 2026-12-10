@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v5 · 10/12/2026 · figuras e pinturas';
+const VERSAO = 'v6 · 10/12/2026 · fumaça e pincel';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */
@@ -334,6 +334,8 @@ const btDesfazer = document.getElementById('bt-desfazer');
 function retrato() { const r = {}; for (const p of pecas) r[p.id] = { ...p.est }; return r; }
 function guardar() { historico.push(retrato()); if (historico.length > 200) historico.shift(); btDesfazer.disabled = false; }
 function desfazer() {
+  if (esfumando) return;
+  cancelarTransicao();
   const r = historico.pop();
   if (!r) return;
   pecas.forEach(p => { p.est = { ...r[p.id] }; animar(p, 220); });
@@ -423,9 +425,9 @@ function verificar() {
     completa = true; mesa.classList.add('completa'); selecionar(null);
     resolvidas.add(fig().id);
     try { localStorage.setItem('tangram-resolvidas', JSON.stringify([...resolvidas])); } catch (e) {}
-    btProxima.hidden = false;
+    iniciarTransicao();
   }
-  if (!ok && completa) { completa = false; mesa.classList.remove('completa'); btProxima.hidden = true; }
+  if (!ok && completa) { completa = false; mesa.classList.remove('completa'); cancelarTransicao(); }
   return ok;
 }
 function dentro([x, y], v) {
@@ -479,7 +481,7 @@ mesa.addEventListener('pointerdown', e => {
   }
   const p = pecaEm(pt);
   if (!p) { selecionar(null); return; }
-  if (completa) { completa = false; mesa.classList.remove('completa'); btProxima.hidden = true; }
+  if (completa) { if (esfumando) return; completa = false; mesa.classList.remove('completa'); cancelarTransicao(); }
   mesa.setPointerCapture(e.pointerId);
   if (p.virando) fixarVisual(p);
   p.anim = null; Object.assign(p.est, p.vis); // pega a peça onde ela está
@@ -643,12 +645,12 @@ document.getElementById('bt-solucao').addEventListener('click', () => {
 document.getElementById('bt-ouvir').addEventListener('click', () => { garantirAudio(); somEncaixe(); });
 
 /* ---------- Figuras: trocar, próxima, intervalo com pintura, seletor ---------- */
-const btProxima = document.getElementById('bt-proxima');
 const intervalo = document.getElementById('intervalo');
 function irParaFigura(i) {
+  cancelarTransicao();
   indiceFig = (i + FIGURAS.length) % FIGURAS.length;
   try { localStorage.setItem('tangram-figura', indiceFig); } catch (e) {}
-  completa = false; mesa.classList.remove('completa'); btProxima.hidden = true;
+  completa = false; mesa.classList.remove('completa');
   selecionar(null);
   historico.length = 0; btDesfazer.disabled = true;
   calcularLayout(); desenharSilhueta();
@@ -656,21 +658,32 @@ function irParaFigura(i) {
   pecas.forEach(p => { p.vis = { ...p.est, y: p.est.y + 0.6 }; animar(p, 420); });
   atualizarBotaoVirar();
 }
-let intervaloDesde = 0;
-btProxima.addEventListener('click', () => {
-  const f = fig();
-  intervalo.innerHTML = pintarPaisagem(f, window.innerWidth, window.innerHeight, indiceFig + 1);
-  intervalo.hidden = false;
-  requestAnimationFrame(() => requestAnimationFrame(() => intervalo.classList.add('visivel')));
-  intervaloDesde = performance.now();
-  btProxima.hidden = true;
-});
+/* Ao completar: a figura se consolida, fica um instante, se desfaz como fumaça
+   e dá lugar à pintura. Só então um toque leva ao próximo desafio. */
+let temporizadores = [], esfumando = false, intervaloDesde = 0;
+function cancelarTransicao() {
+  temporizadores.forEach(clearTimeout); temporizadores = [];
+  esfumando = false; mesa.classList.remove('esfumando');
+}
+function iniciarTransicao() {
+  cancelarTransicao();
+  temporizadores.push(setTimeout(() => {           // depois de ver a forma consolidada
+    esfumando = true; selecionar(null);
+    mesa.classList.add('esfumando');
+  }, 2200));
+  temporizadores.push(setTimeout(() => {           // a fumaça se dissipa na pintura
+    intervalo.innerHTML = pintarPaisagem(fig(), window.innerWidth, window.innerHeight, indiceFig + 1);
+    intervalo.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => intervalo.classList.add('visivel')));
+    intervaloDesde = performance.now();
+  }, 3300));
+}
 intervalo.addEventListener('pointerdown', e => {
   e.preventDefault();
-  if (performance.now() - intervaloDesde < 700) return;
+  if (performance.now() - intervaloDesde < 1500) return;
   irParaFigura(indiceFig + 1);
   intervalo.classList.remove('visivel');
-  setTimeout(() => { intervalo.hidden = true; intervalo.innerHTML = ''; }, 900);
+  setTimeout(() => { intervalo.hidden = true; intervalo.innerHTML = ''; }, 1000);
 });
 
 const seletor = document.getElementById('seletor');

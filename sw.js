@@ -1,8 +1,8 @@
 // Ao mudar qualquer arquivo, aumente a versão para que os aparelhos recebam a nova.
 // Estratégia: rede primeiro (sempre a versão mais nova quando há internet), cache como reserva offline.
-const VERSAO = 'tangram-prototipo-v5';
+const VERSAO = 'tangram-prototipo-v6';
 const ARQUIVOS = [
-  './', 'index.html', 'style.css?v=5', 'figuras.js?v=5', 'pintura.js?v=5', 'app.js?v=5', 'manifest.webmanifest',
+  './', 'index.html', 'style.css?v=6', 'figuras.js?v=6', 'pintura.js?v=6', 'app.js?v=6', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];
 

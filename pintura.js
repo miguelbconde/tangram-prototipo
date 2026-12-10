@@ -65,6 +65,21 @@ function pintarPaisagem(f, w, h, semente) {
   }
   const caminho = (pts, fundo) => 'M' + pts.map(p => n(p[0]) + ' ' + n(p[1])).join(' L') + ` L${n(pts[pts.length - 1][0])} ${n(fundo)} L${n(pts[0][0])} ${n(fundo)} Z`;
   const linha = pts => 'M' + pts.map(p => n(p[0]) + ' ' + n(p[1])).join(' L');
+  /* pincelada: contorno preenchido cuja largura engrossa e afina como um pincel carregado */
+  function pincelada(pts, larg, op, ataque = 0.12) {
+    const L = [], Rr = [], N = pts.length, f1 = R() * 6, f2 = R() * 6;
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1), a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)];
+      let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+      const ponta = Math.min(1, t / ataque, (1 - t) / 0.3);         // entrada rápida, saída longa
+      const pressao = 0.55 + 0.3 * Math.sin(t * 9 + f1) + 0.15 * Math.sin(t * 23 + f2);
+      const wv = larg * Math.max(0.08, ponta) * pressao / 2;
+      L.push([pts[i][0] + nx * wv, pts[i][1] + ny * wv]); Rr.push([pts[i][0] - nx * wv, pts[i][1] - ny * wv]);
+    }
+    const contorno = L.concat(Rr.reverse());
+    return `<path d="M${contorno.map(p => n(p[0]) + ' ' + n(p[1])).join(' L')} Z" fill="${TINTA}" fill-opacity="${op}"/>`;
+  }
+  function trecho(pts, i0, i1) { return pts.slice(Math.max(0, i0), Math.min(pts.length, i1)); }
   let gid = 0;
   function aguada(op, meio = 0.5) {
     const id = 'pi-g' + (gid++);
@@ -82,13 +97,14 @@ function pintarPaisagem(f, w, h, semente) {
   const mx0 = ladoMontanha === 'esq' ? w * 0.2 : -0.3 * w, mx1 = ladoMontanha === 'esq' ? 1.3 * w : w * 0.8;
   const meio = cume(mx0, mx1, yAgua + h * 0.015, h * ri(0.16, 0.24), 2);
   camadas.push(`<path d="${caminho(meio, yAgua + h * 0.03)}" fill="${aguada(0.38, 0.4)}" filter="url(#pi-borda)"/>`);
-  camadas.push(`<path d="${linha(meio)}" fill="none" stroke="${TINTA}" stroke-opacity="0.32" stroke-width="${n(m * 0.0022)}" filter="url(#pi-borda)"/>`);
+  { let g = '', i = 5; while (i < meio.length - 8) { const c = Math.floor(ri(12, 26)); g += pincelada(trecho(meio, i, i + c), m * 0.006, 0.42); i += c + Math.floor(ri(2, 7)); } camadas.push(`<g filter="url(#pi-borda)">${g}</g>`); }
   camadas.push(`<rect x="0" y="${n(yAgua - h * 0.02)}" width="${w}" height="${n(h * 0.06)}" fill="${PAPEL}" opacity="0.7" filter="url(#pi-nevoa)"/>`);
 
   // 3. água: poucos traços horizontais, muito vazio
   for (let i = 0; i < 9; i++) {
     const y = yAgua + h * ri(0.04, 0.28), x = w * ri(0.05, 0.85), l = w * ri(0.04, 0.16), ond = h * 0.003;
-    camadas.push(`<path d="M${n(x)} ${n(y)} q ${n(l / 4)} ${n(-ond)} ${n(l / 2)} 0 t ${n(l / 2)} 0" fill="none" stroke="${TINTA}" stroke-opacity="${ri(0.08, 0.2).toFixed(2)}" stroke-width="${n(ri(0.6, 1.3))}" stroke-linecap="round"/>`);
+    const pts = Array.from({ length: 14 }, (_, j) => [x + l * j / 13, y + Math.sin(j / 13 * Math.PI * 2 + i) * ond]);
+    camadas.push(pincelada(pts, m * ri(0.003, 0.006), ri(0.12, 0.28).toFixed(2), 0.05));
   }
 
   // 4. montanha próxima (a não ser que a própria figura seja a montanha)
@@ -103,14 +119,14 @@ function pintarPaisagem(f, w, h, semente) {
     camadas.push(`<path d="${corpo}" fill="${TINTA}" opacity="0.08" filter="url(#pi-seco)"/>`);
     // pinceladas de textura (cun) descendo pelas encostas
     let cun = '';
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 38; i++) {
       const p = perto[Math.floor(ri(6, perto.length - 6))];
-      const comp = h * ri(0.04, 0.13), dx = ri(-0.35, 0.35) * comp;
-      const y0 = p[1] + h * ri(0.005, 0.12);
-      cun += `<path d="M${n(p[0] + ri(-8, 8))} ${n(y0)} q ${n(dx * 0.6)} ${n(comp * 0.5)} ${n(dx)} ${n(comp)}" fill="none" stroke="${TINTA}" stroke-opacity="${ri(0.12, 0.3).toFixed(2)}" stroke-width="${n(ri(0.6, 1.8))}" stroke-linecap="round"/>`;
+      const comp = h * ri(0.05, 0.16), dx = ri(-0.4, 0.4) * comp, x0 = p[0] + ri(-8, 8), y0 = p[1] + h * ri(0.005, 0.1);
+      const pts = Array.from({ length: 10 }, (_, j) => { const t = j / 9; return [x0 + dx * t * t + Math.sin(t * 3) * 2, y0 + comp * t]; });
+      cun += pincelada(pts, m * ri(0.006, 0.014), ri(0.25, 0.55).toFixed(2), 0.08);
     }
-    camadas.push(`<g clip-path="url(#pi-perto)" filter="url(#pi-borda)">${cun}</g>`);
-    camadas.push(`<path d="${linha(perto)}" fill="none" stroke="${TINTA}" stroke-opacity="0.7" stroke-width="${n(m * 0.004)}" stroke-linecap="round" filter="url(#pi-borda)"/>`);
+    camadas.push(`<g clip-path="url(#pi-perto)" filter="url(#pi-borda)"><g filter="url(#pi-seco)">${cun}</g></g>`);
+    { let g = '', i = 3; while (i < perto.length - 6) { const c = Math.floor(ri(14, 30)); g += pincelada(trecho(perto, i, i + c), m * 0.013, 0.82); i += c + Math.floor(ri(1, 5)); } camadas.push(`<g filter="url(#pi-borda)">${g}</g>`); }
     // pontos de musgo (dian) ao longo do cume
     for (let i = 0; i < 26; i++) {
       const p = perto[Math.floor(ri(4, perto.length - 4))];
