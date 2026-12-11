@@ -44,9 +44,14 @@ def orientacoes(t):
             vistos.add(vn); out.append((k,flip,[(x-mx,y-my) for x,y in v],(-mx,-my)))
     return out
 
-def resolver(alvo):
+TODAS={'G':2,'M':1,'P':2,'Q':1,'R':1}
+AREA_Q={'G':16,'M':8,'P':4,'Q':8,'R':8}
+def resolver(alvo, conjunto=None, contar=0):
+    """conjunto: quantas peças de cada tipo (padrão: as 7). contar>0: devolve o número de soluções (até esse limite)."""
+    conjunto=dict(conjunto or TODAS)
     regiao=qts(alvo)
-    assert len(regiao)==64, f'área {len(regiao)/4} (precisa 16)'
+    total=sum(AREA_Q[t]*n for t,n in conjunto.items())
+    assert len(regiao)==total, f'área {len(regiao)/4} (precisa {total/4})'
     xs=[p[0] for p in alvo]; ys=[p[1] for p in alvo]
     coloc={t:[] for t in TIPOS}
     for t in TIPOS:
@@ -57,11 +62,15 @@ def resolver(alvo):
                     vv=[(x+dx,y+dy) for x,y in v]
                     s=qts(vv)
                     if s<=regiao: coloc[t].append((frozenset(s),k,flip,(off[0]+dx,off[1]+dy)))
-    resta={'G':2,'M':1,'P':2,'Q':1,'R':1}
+    resta={t:conjunto.get(t,0) for t in TIPOS}
     ordem=sorted(regiao)
-    sol=[]
+    sol=[]; achadas=[0]
     def bt(cob):
-        if len(cob)==64: return True
+        if len(cob)==total:
+            if contar:
+                achadas[0]+=1
+                return achadas[0]>=contar
+            return True
         alvoq=next(q for q in ordem if q not in cob)
         for t in TIPOS:
             if not resta[t]: continue
@@ -71,7 +80,9 @@ def resolver(alvo):
                     if bt(cob|c[0]): return True
                     resta[t]+=1; sol.pop()
         return False
-    return sol if bt(frozenset()) else None
+    r=bt(frozenset())
+    if contar: return achadas[0]
+    return sol if r else None
 
 def contorno(regiao):
     """arestas de fronteira dos triângulos-quarto, encadeadas e sem pontos colineares"""
@@ -108,7 +119,7 @@ def girar45(p,m):
     a=math.radians(45*m); return (p[0]*math.cos(a)-p[1]*math.sin(a), p[0]*math.sin(a)+p[1]*math.cos(a))
 
 def exportar(fig):
-    sol=resolver(fig['alvo'])
+    sol=resolver(fig['alvo'], fig.get('pecas'))
     if not sol: return None
     usados={t:list(ids) for t,ids in TIPOS.items()}
     sl={}
@@ -137,13 +148,18 @@ def exportar(fig):
     mx,my=min(xs),min(ys)
     laços=[[[round(x-mx,6),round(y-my,6)] for x,y in l] for l in laços]
     for p in sl.values(): p['x']=round(p['x']-mx,6); p['y']=round(p['y']-my,6)
-    return {'id':fig['id'],'tipo':fig['tipo'],'cena':fig.get('cena','selo'),'contorno':laços,
+    return {'id':fig['id'],'tipo':fig['tipo'],'cena':fig.get('cena','selo'),'gaveta':fig.get('gaveta',3),
+            'nsol':fig.get('nsol'),'dif':fig.get('dif'),'contorno':laços,
             'solucao':sl,'larg':round(max(xs)-mx,6),'alt':round(max(ys)-my,6)}
 
 if __name__=='__main__':
     from desenhos import FIGURAS
+    # gavetas 1 e 2 (geradas por gerar_gavetas.py + curar_gavetas.py), depois a gaveta 3
+    sel=json.load(open(__file__.replace('figuras.py','gavetas.json')))
+    for x in sel: x['alvo']=[tuple(p) for p in x['alvo']]
+    sel.sort(key=lambda x:(x['gaveta'],x['dif']))
     saida=[]
-    for f in FIGURAS:
+    for f in sel+FIGURAS:
         try: r=exportar(f)
         except AssertionError as e: print('ERRO', f['id'], e); continue
         print(f['id'], 'OK' if r else 'SEM SOLUÇÃO')

@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v6 · 10/12/2026 · fumaça e pincel';
+const VERSAO = 'v7 · 11/12/2026 · gavetas';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */
@@ -22,6 +22,8 @@ try { indiceFig = Math.min(FIGURAS.length - 1, Math.max(0, +(localStorage.getIte
 let resolvidas = new Set();
 try { resolvidas = new Set(JSON.parse(localStorage.getItem('tangram-resolvidas') || '[]')); } catch (e) {}
 const fig = () => FIGURAS[indiceFig];
+const ativas = () => pecas.filter(p => fig().solucao[p.id]);
+function aplicarConjunto() { for (const p of pecas) if (p.el) p.el.style.display = fig().solucao[p.id] ? '' : 'none'; }
 function silMundo() { const f = fig(); return f.contorno.map(l => l.map(([x, y]) => [x + sil.x, y + sil.y])); }
 function dentroSil(pt) { let n = 0; for (const l of silMundo()) if (dentro(pt, l)) n++; return n % 2 === 1; }
 
@@ -93,16 +95,18 @@ function calcularLayout() {
   const retrato = h >= w;
   const L = fig().larg, A = fig().alt, hu = h - ALTURA_BARRA;
   // a escala acomoda a silhueta da figura e a bandeja das peças
-  px = (retrato ? Math.min(w / Math.max(8.2, L + 1), hu / (A + 9.2)) : Math.min(w / (L + 8.4), hu / Math.max(8.2, A + 1.4))) * f;
+  // menos peças, bandeja menor: as peças ficam maiores na tela
+  const n = Object.keys(fig().solucao).length, bandH = 3.2 + 0.85 * n, minL = 4.6 + 0.52 * n, bandL = 3.3 + 0.53 * n;
+  px = (retrato ? Math.min(w / Math.max(minL, L + 1), hu / (A + bandH)) : Math.min(w / (L + bandL + 1.4), hu / Math.max(minL, A + 1.4))) * f;
   W = w / px; H = h / px;
   const topo = ALTURA_BARRA / px;
   if (retrato) {
     sil = { x: (W - L) / 2, y: topo + 0.45 };
     bandeja = { x0: 0.25, y0: sil.y + A + 0.6, x1: W - 0.25, y1: H - 0.25 };
   } else {
-    const larguraEsq = W - 7.0;
+    const larguraEsq = W - (bandL + 0.2);
     sil = { x: Math.max(0.5, (larguraEsq - L) / 2), y: topo + Math.max(0.3, (H - topo - A) / 2) };
-    bandeja = { x0: Math.max(sil.x + L + 0.6, W - 6.8), y0: topo + 0.1, x1: W - 0.25, y1: H - 0.25 };
+    bandeja = { x0: Math.max(sil.x + L + 0.6, W - bandL), y0: topo + 0.1, x1: W - 0.25, y1: H - 0.25 };
   }
   mesa.setAttribute('viewBox', `0 0 ${W} ${H}`);
 }
@@ -121,7 +125,7 @@ function desenharSilhueta() {
   const g = el('g', { transform: `translate(${sil.x} ${sil.y})` }, camSil);
   for (const l of fig().contorno) el('polygon', { points: pts(l), class: 'silhueta' }, g);
   if (ajustes.linhas === 'sim') {
-    for (const p of pecas) el('polygon', { points: pts(vertices(p, fig().solucao[p.id])), class: 'guia' }, g);
+    for (const p of ativas()) el('polygon', { points: pts(vertices(p, fig().solucao[p.id])), class: 'guia' }, g);
   }
 }
 
@@ -230,7 +234,7 @@ function alvos(excluir) {
     for (let i = 0; i < v.length; i++) { pontos.push(v[i]); segs.push([v[i], v[(i + 1) % v.length]]); }
   };
   for (const l of silMundo()) add(l);
-  for (const q of pecas) if (q !== excluir) add(vertices(q));
+  for (const q of ativas()) if (q !== excluir) add(vertices(q));
   return { pontos, segs };
 }
 function projecaoSeg(p, [a, b]) {
@@ -408,7 +412,7 @@ function virar(p) {
 /* ---------- Verificação da figura ---------- */
 let completa = false;
 function verificar() {
-  const polis = pecas.map(p => vertices(p));
+  const polis = ativas().map(p => vertices(p));
   const N = 48, c = caixa(silMundo().flat());
   let falhas = 0, total = 0;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -446,15 +450,16 @@ function pontoMundo(e) {
 }
 function distSeg(p, s) { const pr = projecaoSeg(p, s); return Math.hypot(pr[0] - p[0], pr[1] - p[1]); }
 function pecaEm(pt) {
-  for (let i = pecas.length - 1; i >= 0; i--) if (dentro(pt, vertices(pecas[i]))) return pecas[i];
+  const lista = ativas();
+  for (let i = lista.length - 1; i >= 0; i--) if (dentro(pt, vertices(lista[i]))) return lista[i];
   // tolerância para pontas finas
   const tol = 12 / px;
   let melhor = null, md = tol;
-  for (let i = pecas.length - 1; i >= 0; i--) {
-    const v = vertices(pecas[i]);
+  for (let i = lista.length - 1; i >= 0; i--) {
+    const v = vertices(lista[i]);
     for (let k = 0; k < v.length; k++) {
       const d = distSeg(pt, [v[k], v[(k + 1) % v.length]]);
-      if (d < md) { md = d; melhor = pecas[i]; }
+      if (d < md) { md = d; melhor = lista[i]; }
     }
   }
   return melhor;
@@ -593,8 +598,8 @@ document.getElementById('bt-desfazer').addEventListener('click', desfazer);
 document.getElementById('bt-recomecar').addEventListener('click', () => {
   guardar();
   selecionar(null);
-  espalhar(pecas);
-  pecas.forEach(p => animar(p, 380));
+  espalhar(ativas());
+  ativas().forEach(p => animar(p, 380));
   verificar();
 });
 function aplicarTema() {
@@ -638,7 +643,7 @@ document.querySelectorAll('.seg').forEach(seg => {
 document.getElementById('bt-solucao').addEventListener('click', () => {
   garantirAudio();
   guardar(); selecionar(null);
-  for (const p of pecas) { const s = fig().solucao[p.id]; p.est = { x: sil.x + s.x, y: sil.y + s.y, rot: s.rot, esp: s.esp }; animar(p, 700); }
+  for (const p of ativas()) { const s = fig().solucao[p.id]; p.est = { x: sil.x + s.x, y: sil.y + s.y, rot: s.rot, esp: s.esp }; animar(p, 700); }
   bancada.hidden = true;
   setTimeout(verificar, 720);
 });
@@ -653,9 +658,9 @@ function irParaFigura(i) {
   completa = false; mesa.classList.remove('completa');
   selecionar(null);
   historico.length = 0; btDesfazer.disabled = true;
-  calcularLayout(); desenharSilhueta();
-  espalhar(pecas);
-  pecas.forEach(p => { p.vis = { ...p.est, y: p.est.y + 0.6 }; animar(p, 420); });
+  calcularLayout(); desenharSilhueta(); aplicarConjunto();
+  espalhar(ativas());
+  ativas().forEach(p => { p.vis = { ...p.est, y: p.est.y + 0.6 }; animar(p, 420); });
   atualizarBotaoVirar();
 }
 /* Ao completar: a figura se consolida, fica um instante, se desfaz como fumaça
@@ -681,24 +686,68 @@ function iniciarTransicao() {
 intervalo.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (performance.now() - intervaloDesde < 1500) return;
-  irParaFigura(indiceFig + 1);
+  const mesma = FIGURAS.map((f, i) => i).filter(i => FIGURAS[i].gaveta === fig().gaveta);
+  irParaFigura(mesma[(mesma.indexOf(indiceFig) + 1) % mesma.length]);
   intervalo.classList.remove('visivel');
   setTimeout(() => { intervalo.hidden = true; intervalo.innerHTML = ''; }, 1000);
 });
 
 const seletor = document.getElementById('seletor');
+/* Gaveteiro: três gavetas; no puxador, as peças que cada uma usa; dentro, folhas com as figuras */
+const PICTO = {
+  1: [['pA', 0, 0, 1], ['pB', 1.6, 0, 1], ['q', 3.4, 0, 1]],
+  2: [['pA', 0, 0, 1], ['m', 1.6, 0, 1], ['q', 3.6, 0, 1], ['par', 5.6, 0, 1], ['pB', 8.2, 0, 1]],
+  3: null
+};
+function pictograma(g) {
+  // gaveta 3: o quadrado completo; 1 e 2: peças soltas, lado a lado
+  let corpo = '', vb;
+  if (g === 3) {
+    corpo = pecas.map(p => `<polygon points="${pts(DEF[p.indice].v)}" style="fill: var(--p${p.indice})"/>`).join('');
+    vb = '-0.2 -0.2 4.4 4.4';
+  } else {
+    let x = 0;
+    for (const [id] of PICTO[g]) {
+      const p = pecas.find(q => q.id === id), v = DEF[p.indice].v;
+      const mx = Math.min(...v.map(a => a[0])), my = Math.min(...v.map(a => a[1])), my2 = Math.max(...v.map(a => a[1]));
+      const w = Math.max(...v.map(a => a[0])) - mx;
+      corpo += `<polygon points="${pts(v.map(([a, b]) => [a - mx + x, b - my + (2 - (my2 - my))]))}" style="fill: var(--p${p.indice})"/>`;
+      x += w + 0.6;
+    }
+    vb = `-0.3 -0.3 ${x - 0.6 + 0.6} 2.6`;
+  }
+  return `<svg class="picto" viewBox="${vb}">${corpo}</svg>`;
+}
 function montarSeletor() {
-  const grade = seletor.querySelector('.grade');
-  grade.innerHTML = '';
-  FIGURAS.forEach((f, i) => {
-    const b = document.createElement('button');
-    b.className = 'miniatura' + (i === indiceFig ? ' atual' : '') + (resolvidas.has(f.id) ? ' resolvida' : '');
-    b.setAttribute('aria-label', 'Figura ' + (i + 1));
-    const m = 0.4, vb = `${-m} ${-m} ${f.larg + 2 * m} ${f.alt + 2 * m}`;
-    b.innerHTML = `<svg viewBox="${vb}">${f.contorno.map(l => `<polygon points="${pts(l)}"/>`).join('')}</svg>`;
-    b.addEventListener('click', () => { seletor.hidden = true; if (i !== indiceFig) irParaFigura(i); });
-    grade.appendChild(b);
-  });
+  const caixa = seletor.querySelector('.grade');
+  caixa.innerHTML = '';
+  for (const g of [1, 2, 3]) {
+    const gav = document.createElement('div');
+    gav.className = 'gaveta' + (fig().gaveta === g ? ' aberta' : '');
+    const frente = document.createElement('button');
+    frente.className = 'frente';
+    frente.setAttribute('aria-label', 'Gaveta ' + g);
+    frente.innerHTML = pictograma(g) + '<span class="puxador"></span>';
+    frente.addEventListener('click', () => {
+      const abrir = !gav.classList.contains('aberta');
+      caixa.querySelectorAll('.gaveta').forEach(x => x.classList.remove('aberta'));
+      if (abrir) gav.classList.add('aberta');
+    });
+    const folhas = document.createElement('div');
+    folhas.className = 'folhas';
+    FIGURAS.forEach((f, i) => {
+      if (f.gaveta !== g) return;
+      const b = document.createElement('button');
+      b.className = 'folha' + (i === indiceFig ? ' atual' : '') + (resolvidas.has(f.id) ? ' resolvida' : '');
+      b.setAttribute('aria-label', 'Folha ' + (i + 1));
+      const m = 0.5, vb = `${-m} ${-m} ${f.larg + 2 * m} ${f.alt + 2 * m}`;
+      b.innerHTML = `<svg viewBox="${vb}">${f.contorno.map(l => `<polygon points="${pts(l)}"/>`).join('')}</svg>`;
+      b.addEventListener('click', () => { seletor.hidden = true; if (i !== indiceFig) irParaFigura(i); });
+      folhas.appendChild(b);
+    });
+    gav.appendChild(frente); gav.appendChild(folhas);
+    caixa.appendChild(gav);
+  }
 }
 document.getElementById('bt-figuras').addEventListener('click', () => { montarSeletor(); seletor.hidden = !seletor.hidden; bancada.hidden = true; });
 seletor.addEventListener('click', e => { if (e.target === seletor) seletor.hidden = true; });
@@ -709,12 +758,12 @@ function reorganizar() {
   calcularLayout();
   const dx = sil.x - antes.x, dy = sil.y - antes.y;
   const fora = [];
-  for (const p of pecas) {
+  for (const p of ativas()) {
     p.est.x += dx; p.est.y += dy;
     const c = caixa(vertices(p));
     if (c.x0 < -0.1 || c.y0 < ALTURA_BARRA / px * 0.5 || c.x1 > W + 0.1 || c.y1 > H + 0.1) fora.push(p);
   }
-  if (fora.length) espalhar(fora, pecas.filter(p => !fora.includes(p)));
+  if (fora.length) espalhar(fora, ativas().filter(p => !fora.includes(p)));
   desenharSilhueta();
   pecas.forEach(fixarVisual);
   atualizarBotaoVirar();
@@ -729,7 +778,8 @@ marcarBancada();
 calcularLayout();
 desenharSilhueta();
 criarPecas();
-espalhar(pecas);
+aplicarConjunto();
+espalhar(ativas());
 pecas.forEach(fixarVisual);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -748,6 +798,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 
 // ganchos para testes automáticos
 window.__tangram = { pecas, sil: () => sil, px: () => px, verificar, solucao() {
-  pecas.forEach(p => { const s = fig().solucao[p.id]; p.est = { x: sil.x + s.x, y: sil.y + s.y, rot: s.rot, esp: s.esp }; fixarVisual(p); });
+  ativas().forEach(p => { const s = fig().solucao[p.id]; p.est = { x: sil.x + s.x, y: sil.y + s.y, rot: s.rot, esp: s.esp }; fixarVisual(p); });
   return verificar();
 } };

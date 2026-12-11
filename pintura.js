@@ -102,7 +102,8 @@ function pintarPaisagem(f, w, h, semente) {
 
   // 3. água: poucos traços horizontais, muito vazio
   for (let i = 0; i < 9; i++) {
-    const y = yAgua + h * ri(0.04, 0.28), x = w * ri(0.05, 0.85), l = w * ri(0.04, 0.16), ond = h * 0.003;
+    const y = yAgua + h * ri(0.04, 0.28), l = w * ri(0.04, 0.16), ond = h * 0.003;
+    const x = ladoMontanha === 'esq' ? w * ri(0.45, 0.95) - l : w * ri(0.05, 0.5);
     const pts = Array.from({ length: 14 }, (_, j) => [x + l * j / 13, y + Math.sin(j / 13 * Math.PI * 2 + i) * ond]);
     camadas.push(pincelada(pts, m * ri(0.003, 0.006), ri(0.12, 0.28).toFixed(2), 0.05));
   }
