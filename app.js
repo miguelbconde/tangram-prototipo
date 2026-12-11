@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v8 · 11/12/2026 · gavetas 3/5/7';
+const VERSAO = 'v9 · 11/12/2026 · figuras de 1813';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */

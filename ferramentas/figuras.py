@@ -149,7 +149,7 @@ def exportar(fig):
     laços=[[[round(x-mx,6),round(y-my,6)] for x,y in l] for l in laços]
     for p in sl.values(): p['x']=round(p['x']-mx,6); p['y']=round(p['y']-my,6)
     return {'id':fig['id'],'tipo':fig['tipo'],'cena':fig.get('cena','selo'),'gaveta':fig.get('gaveta',3),
-            'nsol':fig.get('nsol'),'dif':fig.get('dif'),'contorno':laços,
+            'nsol':fig.get('nsol'),'dif':fig.get('dif'),'nome':fig.get('nome'),'traducao':fig.get('traducao'),'fonte':fig.get('fonte'),'contorno':laços,
             'solucao':sl,'larg':round(max(xs)-mx,6),'alt':round(max(ys)-my,6)}
 
 if __name__=='__main__':
@@ -157,9 +157,12 @@ if __name__=='__main__':
     # gavetas 1 e 2 (geradas por gerar_gavetas.py + curar_gavetas.py), depois a gaveta 3
     sel=json.load(open(__file__.replace('figuras.py','gavetas.json')))
     for x in sel: x['alvo']=[tuple(p) for p in x['alvo']]
-    sel.sort(key=lambda x:(x['gaveta'],x['dif']))
+    for f in FIGURAS:   # gaveta 3: conta soluções e mede a dificuldade
+        f['nsol']=resolver(f['alvo'],contar=40) or 0
+        f['dif']=round(7+(1.2 if f['nsol']==1 else 0.6 if f['nsol']<=3 else 0)+0.15*len(f['alvo']),2)
+    todas=sorted(sel+list(FIGURAS),key=lambda x:(x.get('gaveta',3),x['dif']))
     saida=[]
-    for f in sel+FIGURAS:
+    for f in todas:
         try: r=exportar(f)
         except AssertionError as e: print('ERRO', f['id'], e); continue
         print(f['id'], 'OK' if r else 'SEM SOLUÇÃO')

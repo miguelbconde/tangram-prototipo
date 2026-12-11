@@ -13,10 +13,10 @@ Protótipo da coleção **TangramApps**: uma única tela com as sete peças do t
 - As figuras ficam num gaveteiro (ícone no alto), em três gavetas sem texto. No puxador de cada uma aparecem as peças que ela usa:
   - gaveta 1: 3 peças (12 folhas);
   - gaveta 2: 5 peças (12 folhas);
-  - gaveta 3: as 7 peças (11 folhas).
+  - gaveta 3: as 7 peças (18 folhas).
 - Na mesa ficam só as peças da folha escolhida. A escolha é livre, e dentro de cada gaveta as folhas seguem uma medida de dificuldade: número de peças, número de soluções e complexidade do contorno.
 - As folhas das gavetas 1 e 2 são formas convexas geradas por `ferramentas/gerar_gavetas.py` e escolhidas por `ferramentas/curar_gavetas.py` (resultado em `ferramentas/gavetas.json`). Há também duas figuras desenhadas à mão: casinha (3 peças) e barco (5 peças).
-- As silhuetas da gaveta 3 estão em `ferramentas/desenhos.py`. O programa `ferramentas/figuras.py` encontra por busca exata a montagem de cada folha, conta as soluções e gera `figuras.js`. Só entram folhas com solução encontrada.
+- A gaveta 3 traz 6 formas geométricas e 12 figuras tradicionais transcritas do álbum chinês *Qi qiao xin pu* (七巧新譜; prefácio de 1813, reimpressão de 1823; domínio público; escaneamento do Internet Archive, archive.org/details/qiqiaoxinpu008800). A extração usa `ferramentas/extrair.py`, a fidelidade ao original é medida por `ferramentas/fidelidade.py`, e cada figura foi conferida contra a página. Nome chinês, tradução e página de origem estão em `ferramentas/desenhos.py`. O programa `ferramentas/figuras.py` encontra por busca exata a montagem de cada folha, conta as soluções e gera `figuras.js`. Só entram folhas com solução encontrada.
 - Ao completar uma figura, ela se consolida, fica um instante e se desfaz como fumaça, dando lugar a uma paisagem a tinta gerada por código (`pintura.js`). A figura aparece desenhada na cena e gravada num selo vermelho. Um toque leva à próxima folha da mesma gaveta.
 
 ## Como publicar
