@@ -11,11 +11,11 @@ Protótipo da coleção **TangramApps**: uma única tela com as sete peças do t
 
 ## Gavetas, folhas e pinturas
 - As figuras ficam num gaveteiro (ícone no alto), em três gavetas sem texto. No puxador de cada uma aparecem as peças que ela usa:
-  - gaveta 1: de 2 a 4 peças (15 folhas);
-  - gaveta 2: 5 ou 6 peças (10 folhas);
+  - gaveta 1: 3 peças (12 folhas);
+  - gaveta 2: 5 peças (12 folhas);
   - gaveta 3: as 7 peças (11 folhas).
 - Na mesa ficam só as peças da folha escolhida. A escolha é livre, e dentro de cada gaveta as folhas seguem uma medida de dificuldade: número de peças, número de soluções e complexidade do contorno.
-- As folhas das gavetas 1 e 2 são formas convexas geradas por `ferramentas/gerar_gavetas.py` e escolhidas por `ferramentas/curar_gavetas.py` (resultado em `ferramentas/gavetas.json`). Há também duas figuras pequenas desenhadas à mão: casinha e barquinho.
+- As folhas das gavetas 1 e 2 são formas convexas geradas por `ferramentas/gerar_gavetas.py` e escolhidas por `ferramentas/curar_gavetas.py` (resultado em `ferramentas/gavetas.json`). Há também duas figuras desenhadas à mão: casinha (3 peças) e barco (5 peças).
 - As silhuetas da gaveta 3 estão em `ferramentas/desenhos.py`. O programa `ferramentas/figuras.py` encontra por busca exata a montagem de cada folha, conta as soluções e gera `figuras.js`. Só entram folhas com solução encontrada.
 - Ao completar uma figura, ela se consolida, fica um instante e se desfaz como fumaça, dando lugar a uma paisagem a tinta gerada por código (`pintura.js`). A figura aparece desenhada na cena e gravada num selo vermelho. Um toque leva à próxima folha da mesma gaveta.
 

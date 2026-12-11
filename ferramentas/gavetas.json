@@ -1,89 +1,6 @@
 [
 {
-"id": "g1-quadrado-2",
-"tipo": "geo",
-"gaveta": 1,
-"alvo": [
-[
-1,
-0
-],
-[
-2,
-1
-],
-[
-1,
-2
-],
-[
-0,
-1
-]
-],
-"pecas": {
-"P": 2
-},
-"girar": -1,
-"nsol": 2,
-"dif": 3.2
-},
-{
-"id": "g1-triangulo-2",
-"tipo": "geo",
-"gaveta": 1,
-"alvo": [
-[
-2,
-0
-],
-[
-2,
-2
-],
-[
-0,
-2
-]
-],
-"pecas": {
-"P": 2
-},
-"girar": 0,
-"nsol": 1,
-"dif": 3.65
-},
-{
-"id": "g1-paralelogramo-2",
-"tipo": "geo",
-"gaveta": 1,
-"alvo": [
-[
-1,
-0
-],
-[
-1,
-2
-],
-[
-0,
-3
-],
-[
-0,
-1
-]
-],
-"pecas": {
-"P": 2
-},
-"girar": 0,
-"nsol": 1,
-"dif": 3.8
-},
-{
-"id": "g1-quadrado-3",
+"id": "g1-quadrado-1",
 "tipo": "geo",
 "gaveta": 1,
 "alvo": [
@@ -113,7 +30,7 @@
 "dif": 3.6
 },
 {
-"id": "g1-triangulo-3",
+"id": "g1-triangulo-1",
 "tipo": "geo",
 "gaveta": 1,
 "alvo": [
@@ -139,7 +56,33 @@
 "dif": 4.05
 },
 {
-"id": "g1-retangulo-3",
+"id": "g1-triangulo-2",
+"tipo": "geo",
+"gaveta": 1,
+"alvo": [
+[
+2,
+0
+],
+[
+2,
+4
+],
+[
+0,
+2
+]
+],
+"pecas": {
+"M": 1,
+"P": 2
+},
+"girar": -1,
+"nsol": 2,
+"dif": 4.05
+},
+{
+"id": "g1-retangulo-1",
 "tipo": "geo",
 "gaveta": 1,
 "alvo": [
@@ -169,108 +112,107 @@
 "dif": 4.2
 },
 {
-"id": "g1-trapezio-3",
+"id": "g1-retangulo-2",
 "tipo": "geo",
 "gaveta": 1,
 "alvo": [
+[
+2,
+0
+],
 [
 3,
-0
-],
-[
-3,
-2
-],
-[
-2,
-3
-],
-[
-0,
-3
-]
-],
-"pecas": {
-"P": 2,
-"R": 1
-},
-"girar": -1,
-"nsol": 2,
-"dif": 4.2
-},
-{
-"id": "g1-paralelogramo-3",
-"tipo": "geo",
-"gaveta": 1,
-"alvo": [
-[
-2,
-0
-],
-[
-2,
-2
-],
-[
-0,
-4
-],
-[
-0,
-2
-]
-],
-"pecas": {
-"P": 2,
-"R": 1
-},
-"girar": -1,
-"nsol": 2,
-"dif": 4.2
-},
-{
-"id": "g1-quadrado-4",
-"tipo": "geo",
-"gaveta": 1,
-"alvo": [
-[
-2,
-0
-],
-[
-4,
-2
-],
-[
-2,
-4
-],
-[
-0,
-2
-]
-],
-"pecas": {
-"G": 1,
-"P": 2,
-"Q": 1
-},
-"girar": -1,
-"nsol": 4,
-"dif": 4.6
-},
-{
-"id": "g1-retangulo-4",
-"tipo": "geo",
-"gaveta": 1,
-"alvo": [
-[
-3,
-0
-],
-[
-4,
 1
+],
+[
+1,
+3
+],
+[
+0,
+2
+]
+],
+"pecas": {
+"M": 1,
+"P": 2
+},
+"girar": -1,
+"nsol": 2,
+"dif": 4.2
+},
+{
+"id": "g1-paralelogramo-1",
+"tipo": "geo",
+"gaveta": 1,
+"alvo": [
+[
+2,
+0
+],
+[
+2,
+2
+],
+[
+0,
+4
+],
+[
+0,
+2
+]
+],
+"pecas": {
+"P": 2,
+"R": 1
+},
+"girar": -1,
+"nsol": 2,
+"dif": 4.2
+},
+{
+"id": "g1-paralelogramo-2",
+"tipo": "geo",
+"gaveta": 1,
+"alvo": [
+[
+2,
+0
+],
+[
+2,
+2
+],
+[
+0,
+4
+],
+[
+0,
+2
+]
+],
+"pecas": {
+"M": 1,
+"P": 2
+},
+"girar": -1,
+"nsol": 2,
+"dif": 4.2
+},
+{
+"id": "g1-trapezio-1",
+"tipo": "geo",
+"gaveta": 1,
+"alvo": [
+[
+3,
+0
+],
+[
+3,
+4
 ],
 [
 1,
@@ -282,43 +224,47 @@
 ]
 ],
 "pecas": {
-"P": 2,
-"Q": 1,
+"G": 1,
+"P": 1,
 "R": 1
 },
-"girar": -1,
-"nsol": 4,
-"dif": 4.6
+"girar": 0,
+"nsol": 1,
+"dif": 4.8
 },
 {
-"id": "g1-triangulo-4",
+"id": "g1-trapezio-2",
 "tipo": "geo",
 "gaveta": 1,
 "alvo": [
 [
-4,
+3,
 0
 ],
 [
-4,
+3,
+4
+],
+[
+1,
 4
 ],
 [
 0,
-4
+3
 ]
 ],
 "pecas": {
 "G": 1,
-"P": 2,
+"P": 1,
 "Q": 1
 },
 "girar": 0,
-"nsol": 2,
-"dif": 5.05
+"nsol": 1,
+"dif": 4.8
 },
 {
-"id": "g1-hexagono-4",
+"id": "g1-pentagono-1",
 "tipo": "geo",
 "gaveta": 1,
 "alvo": [
@@ -340,60 +286,55 @@
 ],
 [
 0,
-4
-],
-[
-0,
 2
 ]
 ],
 "pecas": {
 "G": 1,
+"P": 1,
+"R": 1
+},
+"girar": -1,
+"nsol": 2,
+"dif": 4.35
+},
+{
+"id": "g1-pentagono-2",
+"tipo": "geo",
+"gaveta": 1,
+"alvo": [
+[
+1,
+0
+],
+[
+2,
+1
+],
+[
+2,
+3
+],
+[
+0,
+3
+],
+[
+0,
+1
+]
+],
+"pecas": {
 "M": 1,
 "P": 1,
 "R": 1
 },
 "girar": 0,
 "nsol": 2,
-"dif": 5.5
+"dif": 4.35
 },
 {
-"id": "g1-pentagono-4",
-"tipo": "geo",
-"gaveta": 1,
-"alvo": [
-[
-2,
-0
-],
-[
-3,
-1
-],
-[
-3,
-3
-],
-[
-1,
-3
-],
-[
-0,
-2
-]
-],
-"pecas": {
-"P": 2,
-"Q": 1,
-"R": 1
-},
-"girar": -1,
-"nsol": 2,
-"dif": 5.35
-},
-{
-"id": "g2-quadrado-5",
+"id": "g2-quadrado-1",
 "tipo": "geo",
 "gaveta": 2,
 "alvo": [
@@ -425,7 +366,7 @@
 "dif": 5.6
 },
 {
-"id": "g2-triangulo-5",
+"id": "g2-triangulo-1",
 "tipo": "geo",
 "gaveta": 2,
 "alvo": [
@@ -453,7 +394,132 @@
 "dif": 6.05
 },
 {
-"id": "g2-trapezio-5",
+"id": "g2-retangulo-1",
+"tipo": "geo",
+"gaveta": 2,
+"alvo": [
+[
+3,
+0
+],
+[
+5,
+2
+],
+[
+2,
+5
+],
+[
+0,
+3
+]
+],
+"pecas": {
+"G": 2,
+"M": 1,
+"P": 2
+},
+"girar": -1,
+"nsol": 8,
+"dif": 5.6
+},
+{
+"id": "g2-retangulo-2",
+"tipo": "geo",
+"gaveta": 2,
+"alvo": [
+[
+3,
+0
+],
+[
+5,
+2
+],
+[
+2,
+5
+],
+[
+0,
+3
+]
+],
+"pecas": {
+"G": 2,
+"P": 2,
+"R": 1
+},
+"girar": -1,
+"nsol": 14,
+"dif": 5.6
+},
+{
+"id": "g2-paralelogramo-1",
+"tipo": "geo",
+"gaveta": 2,
+"alvo": [
+[
+3,
+0
+],
+[
+3,
+4
+],
+[
+0,
+7
+],
+[
+0,
+3
+]
+],
+"pecas": {
+"G": 2,
+"M": 1,
+"P": 2
+},
+"girar": -1,
+"nsol": 2,
+"dif": 6.2
+},
+{
+"id": "g2-trapezio-1",
+"tipo": "geo",
+"gaveta": 2,
+"alvo": [
+[
+3,
+0
+],
+[
+3,
+4
+],
+[
+2,
+5
+],
+[
+0,
+3
+]
+],
+"pecas": {
+"M": 1,
+"P": 2,
+"Q": 1,
+"R": 1
+},
+"girar": -1,
+"nsol": 6,
+"dif": 5.6
+},
+{
+"id": "g2-trapezio-2",
 "tipo": "geo",
 "gaveta": 2,
 "alvo": [
@@ -484,7 +550,7 @@
 "dif": 5.6
 },
 {
-"id": "g2-hexagono-5",
+"id": "g2-pentagono-1",
 "tipo": "geo",
 "gaveta": 2,
 "alvo": [
@@ -498,15 +564,11 @@
 ],
 [
 4,
-3
+5
 ],
 [
-3,
-4
-],
-[
-1,
-4
+2,
+5
 ],
 [
 0,
@@ -514,39 +576,118 @@
 ]
 ],
 "pecas": {
-"G": 1,
-"P": 2,
-"Q": 1,
+"G": 2,
+"M": 1,
+"P": 1,
 "R": 1
 },
 "girar": -1,
-"nsol": 4,
-"dif": 5.9
+"nsol": 3,
+"dif": 6.35
 },
 {
-"id": "g2-pentagono-5",
+"id": "g2-pentagono-2",
 "tipo": "geo",
 "gaveta": 2,
 "alvo": [
+[
+3,
+0
+],
+[
+4,
+1
+],
+[
+4,
+5
+],
+[
+2,
+5
+],
+[
+0,
+3
+]
+],
+"pecas": {
+"G": 2,
+"M": 1,
+"P": 1,
+"Q": 1
+},
+"girar": -1,
+"nsol": 3,
+"dif": 6.35
+},
+{
+"id": "g2-hexagono-1",
+"tipo": "geo",
+"gaveta": 2,
+"alvo": [
+[
+2,
+0
+],
 [
 4,
 0
 ],
 [
 4,
+2
+],
+[
+2,
 4
-],
-[
-3,
-5
-],
-[
-1,
-5
 ],
 [
 0,
 4
+],
+[
+0,
+2
+]
+],
+"pecas": {
+"G": 2,
+"M": 1,
+"P": 2
+},
+"girar": 0,
+"nsol": 4,
+"dif": 5.9
+},
+{
+"id": "g2-hexagono-2",
+"tipo": "geo",
+"gaveta": 2,
+"alvo": [
+[
+1,
+0
+],
+[
+3,
+0
+],
+[
+3,
+4
+],
+[
+1,
+4
+],
+[
+0,
+3
+],
+[
+0,
+1
 ]
 ],
 "pecas": {
@@ -556,187 +697,12 @@
 "Q": 1,
 "R": 1
 },
-"girar": -1,
-"nsol": 2,
-"dif": 6.35
-},
-{
-"id": "g2-retangulo-6",
-"tipo": "geo",
-"gaveta": 2,
-"alvo": [
-[
-3,
-0
-],
-[
-5,
-2
-],
-[
-2,
-5
-],
-[
-0,
-3
-]
-],
-"pecas": {
-"G": 1,
-"M": 1,
-"P": 2,
-"Q": 1,
-"R": 1
-},
-"girar": -1,
-"nsol": 24,
-"dif": 6.6
-},
-{
-"id": "g2-paralelogramo-6",
-"tipo": "geo",
-"gaveta": 2,
-"alvo": [
-[
-3,
-0
-],
-[
-3,
-4
-],
-[
-0,
-7
-],
-[
-0,
-3
-]
-],
-"pecas": {
-"G": 1,
-"M": 1,
-"P": 2,
-"Q": 1,
-"R": 1
-},
-"girar": -1,
-"nsol": 12,
-"dif": 6.6
-},
-{
-"id": "g2-trapezio-6",
-"tipo": "geo",
-"gaveta": 2,
-"alvo": [
-[
-4,
-0
-],
-[
-4,
-4
-],
-[
-2,
-6
-],
-[
-0,
-4
-]
-],
-"pecas": {
-"G": 1,
-"M": 1,
-"P": 2,
-"Q": 1,
-"R": 1
-},
-"girar": -1,
-"nsol": 10,
-"dif": 6.6
-},
-{
-"id": "g2-hexagono-6",
-"tipo": "geo",
-"gaveta": 2,
-"alvo": [
-[
-4,
-0
-],
-[
-5,
-1
-],
-[
-5,
-3
-],
-[
-3,
-5
-],
-[
-1,
-5
-],
-[
-0,
-4
-]
-],
-"pecas": {
-"G": 2,
-"P": 2,
-"Q": 1,
-"R": 1
-},
-"girar": -1,
-"nsol": 4,
-"dif": 6.9
-},
-{
-"id": "g2-pentagono-6",
-"tipo": "geo",
-"gaveta": 2,
-"alvo": [
-[
-2,
-0
-],
-[
-4,
-0
-],
-[
-4,
-4
-],
-[
-0,
-4
-],
-[
-0,
-2
-]
-],
-"pecas": {
-"G": 2,
-"P": 2,
-"Q": 1,
-"R": 1
-},
 "girar": 0,
-"nsol": 2,
-"dif": 7.35
+"nsol": 4,
+"dif": 5.9
 },
 {
-"id": "g1-casinha-3",
+"id": "g1-casinha",
 "tipo": "fig",
 "cena": "terra",
 "gaveta": 1,
@@ -771,10 +737,10 @@
 "dif": 4.35
 },
 {
-"id": "g1-barquinho-4",
+"id": "g2-barco",
 "tipo": "fig",
 "cena": "agua",
-"gaveta": 1,
+"gaveta": 2,
 "alvo": [
 [
 1,
@@ -799,15 +765,20 @@
 [
 -1,
 3
+],
+[
+-1,
+1
 ]
 ],
 "pecas": {
 "G": 1,
+"M": 1,
 "P": 2,
 "Q": 1
 },
 "girar": -1,
 "nsol": 1,
-"dif": 6.1
+"dif": 7.25
 }
 ]

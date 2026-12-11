@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v7 · 11/12/2026 · gavetas';
+const VERSAO = 'v8 · 11/12/2026 · gavetas 3/5/7';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */
@@ -723,7 +723,7 @@ function montarSeletor() {
   caixa.innerHTML = '';
   for (const g of [1, 2, 3]) {
     const gav = document.createElement('div');
-    gav.className = 'gaveta' + (fig().gaveta === g ? ' aberta' : '');
+    gav.className = 'gaveta' + (fig().gaveta === g ? ' da-atual' : '');  // todas começam fechadas
     const frente = document.createElement('button');
     frente.className = 'frente';
     frente.setAttribute('aria-label', 'Gaveta ' + g);
