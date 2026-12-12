@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v9 · 11/12/2026 · figuras de 1813';
+const VERSAO = 'v10 · 12/12/2026 · paralelogramo mais fácil de pegar';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */
@@ -370,8 +370,9 @@ function atualizarBotaoVirar() {
   btVirarCirc.setAttribute('r', r);
   btVirarIcone.setAttribute('transform', `scale(${r / 0.3})`);
   const c = caixa(vertices(p, p.vis));
-  let x = (c.x0 + c.x1) / 2, y = c.y0 - r - 0.18;
-  if (y - r < ALTURA_BARRA / px) y = c.y1 + r + 0.18;
+  const folga = Math.max(0.18, 20 / px); // distância entre a peça e o botão
+  let x = (c.x0 + c.x1) / 2, y = c.y0 - r - folga;
+  if (y - r < ALTURA_BARRA / px) y = c.y1 + r + folga;
   x = Math.max(r + 0.05, Math.min(W - r - 0.05, x));
   btVirar.setAttribute('transform', `translate(${x} ${y})`);
   btVirar.classList.remove('oculto');
@@ -449,6 +450,11 @@ function pontoMundo(e) {
   return [(e.clientX - r.left) / px, (e.clientY - r.top) / px];
 }
 function distSeg(p, s) { const pr = projecaoSeg(p, s); return Math.hypot(pr[0] - p[0], pr[1] - p[1]); }
+function pecaDentro(pt) {
+  const lista = ativas();
+  for (let i = lista.length - 1; i >= 0; i--) if (dentro(pt, vertices(lista[i]))) return lista[i];
+  return null;
+}
 function pecaEm(pt) {
   const lista = ativas();
   for (let i = lista.length - 1; i >= 0; i--) if (dentro(pt, vertices(lista[i]))) return lista[i];
@@ -472,9 +478,10 @@ mesa.addEventListener('pointerdown', e => {
   garantirAudio();
   const pt = pontoMundo(e);
   // botão de virar
-  if (!gesto && btVirar._centro && !btVirar.classList.contains('oculto')) {
+  // (o toque dentro de uma peça sempre pega a peça; o botão só vale fora delas)
+  if (!gesto && btVirar._centro && !btVirar.classList.contains('oculto') && !pecaDentro(pt)) {
     const [bx, by, br] = btVirar._centro;
-    if (Math.hypot(pt[0] - bx, pt[1] - by) <= br * 1.25) { virar(selecionada); e.preventDefault(); return; }
+    if (Math.hypot(pt[0] - bx, pt[1] - by) <= br * 1.2) { virar(selecionada); e.preventDefault(); return; }
   }
   if (gesto) {
     // segundo dedo: rotação
