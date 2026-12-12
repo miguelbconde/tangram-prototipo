@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v10 · 12/12/2026 · paralelogramo mais fácil de pegar';
+const VERSAO = 'v11 · 12/12/2026 · toque não trava mais';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */
@@ -380,7 +380,13 @@ function atualizarBotaoVirar() {
 }
 
 /* ---------- Ações ---------- */
-function trazerParaFrente(p) { camPecas.appendChild(p.el); const i = pecas.indexOf(p); pecas.splice(i, 1); pecas.push(p); }
+function trazerParaFrente(p) {
+  // move as peças que estão por cima para baixo dela, sem tirar do lugar o elemento tocado
+  // (mover o elemento sob o dedo faz o iPhone perder o fim do toque)
+  let prox = p.el.nextSibling;
+  while (prox) { const n = prox.nextSibling; camPecas.insertBefore(prox, p.el); prox = n; }
+  const i = pecas.indexOf(p); pecas.splice(i, 1); pecas.push(p);
+}
 
 function assentar(p, { girou = false } = {}) {
   // rotação em múltiplos de 45°
@@ -471,6 +477,7 @@ function pecaEm(pt) {
   return melhor;
 }
 
+function capturar(e) { try { mesa.setPointerCapture(e.pointerId); } catch (err) {} }
 let gesto = null; // { peca, ponteiros: Map, modo, t0, inicio, desloc, ergue, ... }
 const ERGUER_PX = 34;
 
@@ -483,10 +490,15 @@ mesa.addEventListener('pointerdown', e => {
     const [bx, by, br] = btVirar._centro;
     if (Math.hypot(pt[0] - bx, pt[1] - by) <= br * 1.2) { virar(selecionada); e.preventDefault(); return; }
   }
+  if (gesto && e.isPrimary) {
+    // Um "primeiro dedo" novo com um gesto ainda aberto: o fim do gesto anterior se perdeu
+    // (acontece no Safari do iPhone). Fecha o gesto velho e segue normalmente.
+    encerrarGesto();
+  }
   if (gesto) {
     // segundo dedo: rotação
     if (ajustes.doisDedos !== 'sim' || gesto.ponteiros.size >= 2) return;
-    mesa.setPointerCapture(e.pointerId);
+    capturar(e);
     gesto.ponteiros.set(e.pointerId, pt);
     iniciarRotacao();
     return;
@@ -494,7 +506,7 @@ mesa.addEventListener('pointerdown', e => {
   const p = pecaEm(pt);
   if (!p) { selecionar(null); return; }
   if (completa) { if (esfumando) return; completa = false; mesa.classList.remove('completa'); cancelarTransicao(); }
-  mesa.setPointerCapture(e.pointerId);
+  capturar(e);
   if (p.virando) fixarVisual(p);
   p.anim = null; Object.assign(p.est, p.vis); // pega a peça onde ela está
   trazerParaFrente(p);
@@ -579,8 +591,25 @@ function fimPonteiro(e) {
   }
   atualizarBotaoVirar();
 }
+function encerrarGesto() {
+  const g = gesto;
+  if (!g) return;
+  gesto = null; arrastando = false;
+  const p = g.peca;
+  p.el.classList.remove('erguida'); p.el.removeAttribute('filter');
+  if (g.moveu) {
+    historico.push(g.antes); if (historico.length > 200) historico.shift(); btDesfazer.disabled = false;
+    assentar(p, { girou: g.rotIni !== undefined });
+  }
+  atualizarBotaoVirar();
+}
 mesa.addEventListener('pointerup', fimPonteiro);
 mesa.addEventListener('pointercancel', fimPonteiro);
+window.addEventListener('pointerup', fimPonteiro);
+window.addEventListener('pointercancel', fimPonteiro);
+mesa.addEventListener('lostpointercapture', e => { if (gesto && gesto.ponteiros.has(e.pointerId)) fimPonteiro(e); });
+window.addEventListener('blur', encerrarGesto);
+document.addEventListener('visibilitychange', () => { if (document.hidden) encerrarGesto(); });
 
 mesa.addEventListener('wheel', e => {
   const p = pecaEm(pontoMundo(e));
