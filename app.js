@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v11 · 12/12/2026 · toque não trava mais';
+const VERSAO = 'v12 · 17/12/2026 · nove figuras de Miguel';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */

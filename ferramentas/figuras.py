@@ -167,5 +167,10 @@ if __name__=='__main__':
         except AssertionError as e: print('ERRO', f['id'], e); continue
         print(f['id'], 'OK' if r else 'SEM SOLUÇÃO')
         if r: saida.append(r)
+    # figuras montadas fora da grade (desenhos de Miguel): conferidas e exportadas por livres.py
+    import livres
+    for f in livres.FIGURAS:
+        r=livres.exportar(f); print(r['id'],'OK (livre)'); saida.append(r)
+    saida.sort(key=lambda x:(x['gaveta'],x['dif']))
     if len(sys.argv)>1:
         open(sys.argv[1],'w').write('// Gerado por ferramentas/figuras.py — não editar à mão.\nconst FIGURAS = '+json.dumps(saida,ensure_ascii=False)+';\n')
