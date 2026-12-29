@@ -7,7 +7,7 @@ Protótipo da coleção **TangramApps**: uma única tela com as sete peças do t
 - **Girar 45°** com um toque curto, ou **torcer com dois dedos** (a peça assenta no múltiplo de 45° mais próximo).
 - **Virar o paralelogramo** pelo pequeno botão que aparece quando ele está selecionado.
 - **Desfazer** e **recomeçar** na barra de cima.
-- **Bancada de testes** (ícone de controles): liga e desliga cada gesto, muda a força do ímã, o tamanho das peças, o som e as linhas da solução.
+- **Bancada de testes** (ícone de controles): liga e desliga cada gesto, muda a força do ímã, o tamanho das peças, o som e as linhas da solução. As linhas da solução não ficam salvas: voltam desligadas a cada abertura (v13).
 
 ## Gavetas, folhas e pinturas
 - As figuras ficam num gaveteiro (ícone no alto), em três gavetas sem texto. No puxador de cada uma aparecem as peças que ela usa:

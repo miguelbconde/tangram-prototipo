@@ -3,7 +3,7 @@
    encaixe magnético, desfazer, bancada de testes. Sem dependências externas. */
 'use strict';
 
-const VERSAO = 'v12 · 17/12/2026 · nove figuras de Miguel';
+const VERSAO = 'v13 · 29/12/2026 · linhas da solução sempre desligadas ao abrir';
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- Geometria das peças (quadrado de lado 4) ---------- */
@@ -72,7 +72,8 @@ function vertices(p, est = p.est) {
 const PADRAO = { toque: 'sim', doisDedos: 'sim', ima: '2', tamanho: 'M', erguer: 'sim', linhas: 'nao', som: 'sim', timbre: 'qin' };
 let ajustes = { ...PADRAO };
 try { Object.assign(ajustes, JSON.parse(localStorage.getItem('tangram-ajustes') || '{}')); } catch (e) {}
-function salvarAjustes() { try { localStorage.setItem('tangram-ajustes', JSON.stringify(ajustes)); } catch (e) {} }
+ajustes.linhas = 'nao'; // as linhas da solução valem só até fechar o app: um toque sem querer não entrega a resposta para sempre
+function salvarAjustes() { try { localStorage.setItem('tangram-ajustes', JSON.stringify({ ...ajustes, linhas: 'nao' })); } catch (e) {} }
 
 let tema = 'claro';
 try { tema = localStorage.getItem('tangram-tema') || 'claro'; } catch (e) {}
